@@ -15,4 +15,4 @@ music-vault find-dupes
 music-vault stats
 ```
 
-`find-dupes` reads already-scanned database facts and records exact checksum duplicate candidates. It does not move, rename, tag, or delete files.
+`find-dupes` reads already-scanned database facts and records exact checksum and normalized filename duplicate candidates. It does not move, rename, tag, or delete files.
