@@ -1,0 +1,40 @@
+{
+  "name": "darkmode-music-vault",
+  "version": "0.1.0",
+  "description": "Local-first CLI for scanning and organizing music libraries.",
+  "type": "module",
+  "bin": {
+    "music-vault": "src/cli/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint . --ext .ts",
+    "format": "prettier --check \"*.{json,js,yaml}\" \"src/**/*.ts\""
+  },
+  "dependencies": {
+    "@types/better-sqlite3": "latest",
+    "better-sqlite3": "latest",
+    "commander": "latest",
+    "drizzle-orm": "latest",
+    "fast-glob": "latest",
+    "js-yaml": "latest",
+    "music-metadata": "latest",
+    "pino": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@eslint/js": "latest",
+    "@types/js-yaml": "latest",
+    "@types/node": "latest",
+    "eslint": "latest",
+    "prettier": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "typescript-eslint": "latest",
+    "vitest": "latest"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
