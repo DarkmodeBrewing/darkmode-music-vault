@@ -1,0 +1,24 @@
+database:
+  provider: sqlite
+  path: ./music-vault.db
+scanTargets:
+  - ./music
+output:
+  root: ./Clean Library
+  structure: '/<albumArtist>/<album>/<trackNumber>._<title>.<ext>'
+scanner:
+  includeExtensions:
+    - mp3
+  followSymlinks: false
+  calculateChecksum: true
+  checksumAlgorithm: sha256
+  readAudioProperties: true
+  readId3Tags: true
+duplicates:
+  durationToleranceSeconds: 2
+  fuzzyTitleThreshold: 0.92
+  fuzzyArtistThreshold: 0.92
+apply:
+  defaultMode: dry-run
+  allowDelete: false
+  collisionStrategy: append-counter
