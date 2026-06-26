@@ -5,8 +5,9 @@ import { count, eq, gt, sql, sum } from 'drizzle-orm';
 import { Command } from 'commander';
 import { createDatabase } from '../db/client.js';
 import { loadConfig } from '../config/loadConfig.js';
-import { scanErrors, tracks } from '../db/schema.js';
+import { duplicateCandidates, scanErrors, tracks } from '../db/schema.js';
 import { scanTargets } from '../scanner/scanTargets.js';
+import { findChecksumDuplicates } from '../duplicates/findChecksumDuplicates.js';
 import { logger } from '../shared/logger.js';
 
 const program = new Command();
@@ -52,6 +53,17 @@ program
   });
 
 program
+  .command('find-dupes')
+  .description('Find duplicate candidates from indexed track facts.')
+  .action(async () => {
+    const config = await loadConfig();
+    await runMigrations(config.database.path);
+    const database = createDatabase(config.database.path);
+    const summary = await findChecksumDuplicates(database);
+    logger.info(summary, 'Duplicate detection complete');
+  });
+
+program
   .command('stats')
   .description('Show indexed library statistics.')
   .action(async () => {
@@ -72,12 +84,16 @@ program
       .where(sql`${tracks.sha256} IS NOT NULL`)
       .groupBy(tracks.sha256)
       .having(gt(count(), 1));
+    const [duplicateCandidateStats] = await database
+      .select({ count: count() })
+      .from(duplicateCandidates);
 
     console.log(`Total files: ${trackStats.totalFiles}`);
     console.log(`Total size: ${trackStats.totalSizeBytes ?? 0} bytes`);
     console.log(`Scanned files: ${scanned.count}`);
     console.log(`Failed files: ${failed.count}`);
-    console.log(`Possible checksum duplicates: ${duplicateRows.length}`);
+    console.log(`Possible checksum duplicate groups: ${duplicateRows.length}`);
+    console.log(`Duplicate candidates: ${duplicateCandidateStats.count}`);
   });
 
 await program.parseAsync();

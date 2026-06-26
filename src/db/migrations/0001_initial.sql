@@ -36,3 +36,13 @@ CREATE TABLE IF NOT EXISTS scan_errors (
   error TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS duplicate_candidates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  track_a_id INTEGER NOT NULL REFERENCES tracks(id),
+  track_b_id INTEGER NOT NULL REFERENCES tracks(id),
+  reason TEXT NOT NULL,
+  confidence INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE(track_a_id, track_b_id, reason)
+);
