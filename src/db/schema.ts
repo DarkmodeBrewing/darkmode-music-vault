@@ -36,6 +36,29 @@ export const tracks = sqliteTable(
   (table) => ({ absolutePathIdx: uniqueIndex('tracks_absolute_path_idx').on(table.absolutePath) }),
 );
 
+export const duplicateCandidates = sqliteTable(
+  'duplicate_candidates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    trackAId: integer('track_a_id')
+      .notNull()
+      .references(() => tracks.id),
+    trackBId: integer('track_b_id')
+      .notNull()
+      .references(() => tracks.id),
+    reason: text('reason').notNull(),
+    confidence: integer('confidence').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => ({
+    pairReasonIdx: uniqueIndex('duplicate_candidates_pair_reason_idx').on(
+      table.trackAId,
+      table.trackBId,
+      table.reason,
+    ),
+  }),
+);
+
 export const scanErrors = sqliteTable('scan_errors', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   absolutePath: text('absolute_path').notNull(),
