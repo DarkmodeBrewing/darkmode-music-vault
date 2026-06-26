@@ -8,6 +8,7 @@ import { loadConfig } from '../config/loadConfig.js';
 import { duplicateCandidates, scanErrors, tracks } from '../db/schema.js';
 import { scanTargets } from '../scanner/scanTargets.js';
 import { findChecksumDuplicates } from '../duplicates/findChecksumDuplicates.js';
+import { findFilenameDuplicates } from '../duplicates/findFilenameDuplicates.js';
 import { logger } from '../shared/logger.js';
 
 const program = new Command();
@@ -59,8 +60,12 @@ program
     const config = await loadConfig();
     await runMigrations(config.database.path);
     const database = createDatabase(config.database.path);
-    const summary = await findChecksumDuplicates(database);
-    logger.info(summary, 'Duplicate detection complete');
+    const checksumSummary = await findChecksumDuplicates(database);
+    const filenameSummary = await findFilenameDuplicates(database);
+    logger.info(
+      { checksum: checksumSummary, filename: filenameSummary },
+      'Duplicate detection complete',
+    );
   });
 
 program
